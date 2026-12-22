@@ -4,11 +4,11 @@
 
 <br/>
 
-[![Typing SVG](https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&size=22&pause=1000&color=25D366&center=true&vCenter=true&width=600&lines=Multi-Device+WhatsApp+Bot;250%2B+Commands+%26+Counting;Plugin+Architecture+%7C+Auto-Loading;Deploy+Anywhere+in+Minutes)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&size=22&pause=1000&color=25D366&center=true&vCenter=true&width=600&lines=Multi-Device+WhatsApp+Bot;350%2B+Commands+%26+Counting;Plugin+Architecture+%7C+Auto-Loading;Deploy+Anywhere+in+Minutes)](https://git.io/typing-svg)
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-7.1.0-blue?style=for-the-badge&logo=github)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-)
+[![Version](https://img.shields.io/badge/Version-10.0.6-blue?style=for-the-badge&logo=github)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![WhatsApp](https://img.shields.io/badge/Baileys-7.x-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
 [![Stars](https://img.shields.io/github/stars/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-?style=for-the-badge&logo=starship&color=gold)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/stargazers)
