@@ -8,11 +8,11 @@
 
 <br/>
 
-[![Version](https://img.shields.io/badge/Version-7.1.0-blue?style=for-the-badge&logo=github)](https://github.com/Rafsan-Xtech2/Rafsan-X)
+[![Version](https://img.shields.io/badge/Version-7.1.0-blue?style=for-the-badge&logo=github)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![WhatsApp](https://img.shields.io/badge/Baileys-7.x-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
-[![Stars](https://img.shields.io/github/stars/Rafsan-Xtech2/Rafsan-X?style=for-the-badge&logo=starship&color=gold)](https://github.com/Rafsan-Xtech2/Rafsan-X/stargazers)
-[![Forks](https://img.shields.io/github/forks/Rafsan-Xtech2/Rafsan-X?style=for-the-badge&logo=git&color=orange)](https://github.com/Rafsan-Xtech2/Rafsan-X/network/members)
+[![Stars](https://img.shields.io/github/stars/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-?style=for-the-badge&logo=starship&color=gold)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/stargazers)
+[![Forks](https://img.shields.io/github/forks/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-?style=for-the-badge&logo=git&color=orange)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/network/members)
 
 <br/>
 
@@ -112,7 +112,7 @@
 ## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/Rafsan-Xtech2/Rafsan-X.git
+git clone https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-.git
 cd Rafsan-X
 npm install
 cp sample.env .env
@@ -158,7 +158,7 @@ DB_URL=                          # SQLite: ./data/baileys.db
 
 ```bash
 # 1. Clone
-git clone https://github.com/Rafsan-Xtech2/Rafsan-X.git
+git clone https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-.git
 cd Rafsan-X
 
 # 2. Install dependencies
@@ -175,7 +175,7 @@ npm start
 ### One-Line VPS Installer
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafsan-Xtech2/Rafsan-X/main/lib/install.sh)
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/main/lib/install.sh)
 ```
 > [!IMPORTANT]
 > This automatically installs Node.js 20, ffmpeg, libvips, libwebp, PM2, clones the repo, builds it, and sets up data files.
@@ -207,7 +207,7 @@ apt update && apt upgrade -y
 apt install -y git ffmpeg build-essential libvips-dev webp nodejs npm curl
 
 # Clone and setup
-git clone https://github.com/Rafsan-Xtech2/Rafsan-X.git
+git clone https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-.git
 cd Rafsan-X
 npm install
 cp sample.env .env && nano .env
@@ -237,7 +237,7 @@ npm start
 
 **One-line install (recommended):**
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafsan-Xtech2/Rafsan-X/main/lib/install.sh)
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/main/lib/install.sh)
 ```
 
 **Manual:**
@@ -245,7 +245,7 @@ sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafsan-Xtech2/Rafsan-X/
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt install -y nodejs git ffmpeg libvips-dev libwebp-dev build-essential
 
-git clone https://github.com/Rafsan-Xtech2/Rafsan-X.git
+git clone https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-.git
 cd Rafsan-X
 npm install
 cp sample.env .env && nano .env
@@ -277,7 +277,7 @@ sudo apt update
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt install -y nodejs git ffmpeg libvips-dev libwebp-dev build-essential
 
-git clone https://github.com/Rafsan-Xtech2/Rafsan-X.git
+git clone https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-.git
 cd Rafsan-X
 npm install
 cp sample.env .env && nano .env
@@ -298,7 +298,7 @@ npm start
 
    | Key | Value |
    |---|---|
-   | `SESSION_ID` | `Rafsan-Xtech2/Rafsan-X_your_gist_id` |
+   | `SESSION_ID` | `mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id` |
    | `OWNER_NUMBER` | `234001234567` |
 
 4. Click **Run**
@@ -322,7 +322,7 @@ npm start
 
 **One-line Deployer:**
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/Rafsan-Xtech2/Rafsan-X/main/lib/heroku.sh)
+bash <(curl -s https://raw.githubusercontent.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/main/lib/heroku.sh)
 ```
 **Manual:**
 ```bash
@@ -330,7 +330,7 @@ heroku login
 heroku create your-bot-name
 heroku stack:set container
 
-heroku config:set SESSION_ID=Rafsan-Xtech2/Rafsan-X_your_gist_id
+heroku config:set SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id
 heroku config:set OWNER_NUMBER=234001234567
 heroku config:set MONGO_URL=your_mongodb_url   # Recommended
 
@@ -376,7 +376,7 @@ heroku logs --tail
 
    | Key | Value |
    |---|---|
-   | `SESSION_ID` | `Rafsan-Xtech2/Rafsan-X_your_gist_id` |
+   | `SESSION_ID` | `mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id` |
    | `OWNER_NUMBER` | `234001234567` |
 
 5. Railway auto-builds via `Dockerfile` and deploys
@@ -405,7 +405,7 @@ heroku logs --tail
 
 **One-line Deployer:**
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/Rafsan-Xtech2/Rafsan-X/main/lib/fly.sh)
+bash <(curl -s https://raw.githubusercontent.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/main/lib/fly.sh)
 ```
 **Manual:**
 ```bash
@@ -413,7 +413,7 @@ curl -L https://fly.io/install.sh | sh
 fly auth login
 
 fly launch --no-deploy
-fly secrets set SESSION_ID=Rafsan-Xtech2/Rafsan-X_your_gist_id
+fly secrets set SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id
 fly secrets set OWNER_NUMBER=234001234567
 fly deploy
 
@@ -436,7 +436,7 @@ docker build -t Rafsan-X .
 
 # Run
 docker run -d \
-  -e SESSION_ID=Rafsan-Xtech2/Rafsan-X_your_gist_id \
+  -e SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id \
   -e OWNER_NUMBER=234001234567 \
   -p 5000:5000 \
   --name Rafsan-X \
@@ -671,9 +671,9 @@ npm run test:watch      # Watch mode during development
 
 <div align="center">
 
-[![Telegram](https://img.shields.io/badge/Telegram-FF0000?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/example)
+[![Telegram](https://img.shields.io/badge/Telegram-FF0000?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/rafsanXath)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp_Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029VbEAzeGBKfi1KRoYGM36)
-[![GitHub Issues](https://img.shields.io/badge/GitHub_Issues-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Rafsan-Xtech2/Rafsan-X/issues)
+[![GitHub Issues](https://img.shields.io/badge/GitHub_Issues-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-/issues)
 
 </div>
 
