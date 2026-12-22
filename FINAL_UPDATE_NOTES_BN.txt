@@ -1,0 +1,23 @@
+RAFSAN-X 2.0 — Final requested update
+======================================
+
+1) Telegram Pair flow
+- On WhatsApp session connection, Telegram receives the CONNECTION SUCCESSFUL notice with the existing three join buttons.
+- The temporary Pair Code photo/message is deleted after the session is linked.
+- The initial PAIRING PROCESS STARTED message remains.
+- If linking completes before the Pair Code photo send returns, the code photo is deleted immediately after it is sent.
+
+2) Menu aliases
+- Menu command lines now show the main command first and its aliases on a separate indented line, similar to the supplied screenshot.
+- The command handler continues to register generated short aliases for commands and uses the requested explicit aliases for group-protection commands.
+
+3) Added commands
+- .antiaudio on|off|status (alias .ata): removes non-admin audio/voice/audio-document messages when enabled and sends a warning. The bot must be a group admin for deletion.
+- .adildelete on|off|status (alias .adildel): enables/disables deletion of WhatsApp group Status/Story mention cards, reusing the existing group-status mention event handler.
+- .aproveall (also .approveall / .acceptall): approve all pending group join requests.
+- .rejactall (also .rejectall / .declineall): reject all pending group join requests.
+
+4) Verification
+- Node.js syntax check passed for all 407 JavaScript files in the project.
+- Full Vitest runtime tests were not run because node_modules is not included in the supplied ZIP.
+- Live Telegram/WhatsApp behavior still requires testing on the user's hosting panel and Telegram bot.

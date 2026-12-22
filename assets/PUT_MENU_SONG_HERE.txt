@@ -1,0 +1,9 @@
+MENU SONG SETUP
+
+Put your own/permissioned MP3 file here and name it:
+menu.mp3
+
+Path:
+assets/menu.mp3
+
+The .menu command will automatically send this MP3 with the menu when the file exists.

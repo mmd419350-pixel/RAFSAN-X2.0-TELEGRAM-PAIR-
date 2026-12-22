@@ -1,0 +1,639 @@
+import 'dotenv/config';
+
+import fs, { existsSync, mkdirSync, rmSync } from 'fs';
+import path, { dirname } from 'path';
+import chalk from 'chalk';
+import syntaxerror from 'syntax-error';
+import { parsePhoneNumber as PhoneNumber } from 'awesome-phonenumber';
+import readline from 'readline';
+import { fileURLToPath } from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+import { smsg } from './lib/myfunc.js';
+import { compileAll } from './lib/compile.js';
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers, jidDecode, jidNormalizedUser, makeCacheableSignalKeyStore, delay } from '@whiskeysockets/baileys';
+import NodeCache from 'node-cache';
+import pino from 'pino';
+import config from './config.js';
+import store from './lib/lightweight_store.js';
+import SaveCreds from './lib/session.js';
+import { server, PORT } from './lib/server.js';
+import { printLog } from './lib/print.js';
+import { writeErrorLog } from './lib/logger.js';
+import { handleMessages, handleGroupParticipantUpdate, handleStatus, handleCall } from './lib/messageHandler.js';
+import commandHandler from './lib/commandHandler.js';
+import { startAllCloneSessions } from './lib/cloneManager.js';
+import { startTelegramPairBot } from './lib/telegramPair.js';
+
+import { handleAntiStatus } from './plugins/antistatus.js';
+import { startPrayerAlertScheduler } from './plugins/namajtime.js';
+store.readFromFile();
+setInterval(() => store.writeToFile(), config.storeWriteInterval || 10000);
+setInterval(() => {
+    if (global.gc) {
+        global.gc();
+        console.log('🧹 Garbage collection completed');
+    }
+}, 60000);
+setInterval(() => {
+    const used = process.memoryUsage().rss / 1024 / 1024;
+    if (used > 400) {
+        printLog('warning', 'RAM too high (>400MB), restarting bot...');
+        process.exit(1);
+    }
+}, 30000);
+const phoneNumber = config.pairingNumber || config.ownerNumber || "8801757312387";
+let cachedBaileysVersion = null;
+// Auto-create data directory and default files on startup
+const DATA_DEFAULTS = {
+    'owner.json': [],
+    'banned.json': [],
+    'premium.json': [],
+    'warnings.json': {},
+    'notes.json': {},
+    'autoAi.json': {},
+    'messageCount.json': { isPublic: true, messageCount: {} },
+    'userGroupData.json': { users: [], groups: [], antilink: {}, antibadword: {}, warnings: {}, sudo: [], welcome: {}, goodbye: {}, chatbot: {}, autoReaction: false },
+    'autoStatus.json': { enabled: false },
+    'autoread.json': { enabled: false },
+    'autotyping.json': { enabled: false },
+    'pmblocker.json': { enabled: false },
+    'anticall.json': { enabled: false },
+    'stealthMode.json': { enabled: false },
+    'autoBio.json': { enabled: false, customBio: null },
+    'autoReaction.json': { enabled: false },
+    'antidelete.json': { enabled: false },
+    'antilink.json': {},
+    'antibadword.json': {},
+    'namajtime.json': {},
+    'antiban.json': { enabled: false }
+};
+fs.mkdirSync('./data', { recursive: true });
+for (const [file, def] of Object.entries(DATA_DEFAULTS)) {
+    const fp = `./data/${file}`;
+    if (!fs.existsSync(fp))
+        fs.writeFileSync(fp, JSON.stringify(def, null, 2));
+}
+let owner = [];
+try {
+    owner = JSON.parse(fs.readFileSync('./data/owner.json', 'utf-8'));
+}
+catch {
+    owner = [];
+}
+global.botname = config.botName || "Rafsan-X";
+global.themeemoji = "•";
+// Local WhatsApp startup pairing is intentionally disabled by default.
+// Pairing is handled through the Telegram /pair system. Set ENABLE_LOCAL_PAIRING=true only if you explicitly need the old startup flow.
+const pairingCode = config.enableLocalPairing && !process.argv.includes("--qr-code");
+const useMobile = process.argv.includes("--mobile");
+let rl = null;
+let rlClosed = false;
+if (process.stdin.isTTY && !config.pairingNumber) {
+    rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout
+    });
+    rl.on('close', () => { rlClosed = true; });
+}
+const question = (text) => {
+    if (rl && !rlClosed) {
+        return new Promise((resolve) => rl.question(text, resolve));
+    }
+    else {
+        return Promise.resolve(config.ownerNumber || phoneNumber);
+    }
+};
+process.on('exit', () => {
+    if (rl && !rlClosed)
+        rl.close();
+});
+process.on('SIGINT', () => {
+    if (rl && !rlClosed)
+        rl.close();
+    process.exit(0);
+});
+function ensureSessionDirectory() {
+    const sessionPath = path.join(__dirname, 'session');
+    if (!existsSync(sessionPath)) {
+        mkdirSync(sessionPath, { recursive: true });
+    }
+    return sessionPath;
+}
+function hasValidSession() {
+    try {
+        const credsPath = path.join(__dirname, 'session', 'creds.json');
+        if (!existsSync(credsPath))
+            return false;
+        const fileContent = fs.readFileSync(credsPath, 'utf8');
+        if (!fileContent || fileContent.trim().length === 0) {
+            printLog('warning', 'creds.json exists but is empty');
+            return false;
+        }
+        try {
+            const creds = JSON.parse(fileContent);
+            if (!creds.noiseKey || !creds.signedIdentityKey || !creds.signedPreKey) {
+                printLog('warning', 'creds.json is missing required fields');
+                return false;
+            }
+            if (creds.registered === false) {
+                printLog('warning', 'Session not registered. Clearing for fresh pairing...');
+                try {
+                    rmSync(path.join(__dirname, 'session'), { recursive: true, force: true });
+                }
+                catch (_e) { /* ignore */ }
+                return false;
+            }
+            printLog('success', 'Valid and registered session credentials found');
+            return true;
+        }
+        catch (_parseError) {
+            printLog('warning', 'creds.json contains invalid JSON');
+            return false;
+        }
+    }
+    catch (error) {
+        printLog('error', `Error checking session validity: ${error.message}`);
+        return false;
+    }
+}
+async function initializeSession() {
+    ensureSessionDirectory();
+    const txt = config.sessionId;
+    if (!txt) {
+        if (hasValidSession()) {
+            printLog('success', 'Existing session found. Using saved credentials');
+            return true;
+        }
+        return false;
+    }
+    if (hasValidSession())
+        return true;
+    try {
+        await SaveCreds(txt);
+        await delay(2000);
+        if (hasValidSession()) {
+            printLog('success', 'Session file verified and valid');
+            await delay(1000);
+            return true;
+        }
+        else {
+            printLog('error', 'Session file not valid after download');
+            return false;
+        }
+    }
+    catch (error) {
+        printLog('error', `Error downloading session: ${error.message}`);
+        return false;
+    }
+}
+server.listen(PORT, () => {
+    printLog('success', `Server listening on port ${PORT}`);
+});
+async function startQasimDev() {
+    try {
+        if (!cachedBaileysVersion) cachedBaileysVersion = (await fetchLatestBaileysVersion()).version;
+        const version = cachedBaileysVersion;
+        ensureSessionDirectory();
+        await delay(1000);
+        const { state, saveCreds } = await useMultiFileAuthState(`./session`);
+        const _saveCreds = async () => {
+            ensureSessionDirectory();
+            await saveCreds();
+        };
+        const msgRetryCounterCache = new NodeCache();
+        const ghostMode = await store.getSetting('global', 'stealthMode');
+        const isGhostActive = ghostMode && ghostMode.enabled;
+        const QasimDev = makeWASocket({
+            version,
+            logger: pino({ level: 'silent' }),
+            browser: Browsers.macOS('Chrome'),
+            auth: {
+                creds: state.creds,
+                keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" }))
+            },
+            markOnlineOnConnect: !isGhostActive,
+            generateHighQualityLinkPreview: true,
+            syncFullHistory: false,
+            getMessage: async (key) => {
+                const jid = jidNormalizedUser(key.remoteJid);
+                const msg = await store.loadMessage(jid, key.id);
+                return msg?.message || "";
+            },
+            msgRetryCounterCache,
+            defaultQueryTimeoutMs: 60000,
+            connectTimeoutMs: 60000,
+            keepAliveIntervalMs: 10000
+        });
+        QasimDev.store = store;
+        // Main account uses its own isolated settings namespace.
+        QasimDev.sessionKey = 'main';
+        const originalSendPresenceUpdate = QasimDev.sendPresenceUpdate;
+        const originalReadMessages = QasimDev.readMessages;
+        const originalSendReceipt = QasimDev.sendReceipt;
+        QasimDev.sendPresenceUpdate = async function (...args) {
+            const ghostMode = await store.getSetting('global', 'stealthMode');
+            if (ghostMode && ghostMode.enabled) {
+                printLog('info', '👻 Blocked presence update (stealth mode)');
+                return;
+            }
+            return originalSendPresenceUpdate.apply(this, args);
+        };
+        QasimDev.readMessages = async function (...args) {
+            const ghostMode = await store.getSetting('global', 'stealthMode');
+            if (ghostMode && ghostMode.enabled)
+                return;
+            return originalReadMessages.apply(this, args);
+        };
+        if (originalSendReceipt) {
+            QasimDev.sendReceipt = async function (...args) {
+                const ghostMode = await store.getSetting('global', 'stealthMode');
+                if (ghostMode && ghostMode.enabled)
+                    return;
+                return originalSendReceipt.apply(this, args);
+            };
+        }
+        const originalQuery = QasimDev.query;
+        QasimDev.query = async function (node, ...args) {
+            const ghostMode = await store.getSetting('global', 'stealthMode');
+            if (ghostMode && ghostMode.enabled) {
+                if (node && node.tag === 'receipt')
+                    return;
+                if (node && node.attrs && (node.attrs.type === 'read' || node.attrs.type === 'read-self'))
+                    return;
+            }
+            return originalQuery.apply(this, [node, ...args]);
+        };
+        QasimDev.isGhostMode = async () => {
+            const ghostMode = await store.getSetting('global', 'stealthMode');
+            return ghostMode && ghostMode.enabled;
+        };
+        QasimDev.ev.on('creds.update', _saveCreds);
+        store.bind(QasimDev.ev);
+        QasimDev.ev.on('messages.upsert', async (chatUpdate) => {
+            try {
+                const mek = chatUpdate.messages[0];
+                if (!mek.message)
+                    return;
+                mek.message = (Object.keys(mek.message)[0] === 'ephemeralMessage')
+                    ? mek.message.ephemeralMessage.message
+                    : mek.message;
+                if (mek.key && mek.key.remoteJid === 'status@broadcast') {
+                    // AntiStatus must run before the normal status handler.
+                    // If it successfully deletes a group-mentioned Status/Story,
+                    // do not process it further.
+                    try {
+                        const removedByAntiStatus = await handleAntiStatus(QasimDev, mek, {
+                            chatId: 'status@broadcast'
+                        });
+                        if (removedByAntiStatus) return;
+                    } catch (antiStatusError) {
+                        printLog('warning', `AntiStatus status check failed: ${antiStatusError.message}`);
+                    }
+                    await handleStatus(QasimDev, chatUpdate);
+                    return;
+                }
+                if (!QasimDev.public && !mek.key.fromMe && chatUpdate.type === 'notify') {
+                    const isGroup = mek.key?.remoteJid?.endsWith('@g.us');
+                    if (!isGroup)
+                        return;
+                }
+                if (mek.key.id.startsWith('BAE5') && mek.key.id.length === 16)
+                    return;
+                try {
+                    await handleMessages(QasimDev, chatUpdate);
+                }
+                catch (err) {
+                    printLog('error', `Error in handleMessages: ${err.message}`);
+                    if (mek.key && mek.key.remoteJid) {
+                        await QasimDev.sendMessage(mek.key.remoteJid, {
+                            text: '❌ An error occurred while processing your message.'
+                        }).catch(console.error);
+                    }
+                }
+            }
+            catch (err) {
+                printLog('error', `Error in messages.upsert: ${err.message}`);
+            }
+        });
+        QasimDev.decodeJid = (jid) => {
+            if (!jid)
+                return jid;
+            if (/:\d+@/gi.test(jid)) {
+                const decode = jidDecode(jid) || {};
+                return decode.user && decode.server && `${decode.user }@${ decode.server}` || jid;
+            }
+            else
+                return jid;
+        };
+        QasimDev.ev.on('contacts.update', (update) => {
+            for (const contact of update) {
+                const id = QasimDev.decodeJid(contact.id);
+                if (store && store.contacts)
+                    store.contacts[id] = { id, name: contact.notify };
+            }
+        });
+        QasimDev.getName = (jid, withoutContact = false) => {
+            const id = QasimDev.decodeJid(jid);
+            withoutContact = QasimDev.withoutContact || withoutContact;
+            let v;
+            if (id.endsWith("@g.us"))
+                return new Promise(async (resolve) => {
+                    v = store.contacts[id] || {};
+                    if (!(v.name || v.subject))
+                        v = QasimDev.groupMetadata(id) || {};
+                    resolve(v.name || v.subject || PhoneNumber(`+${ id.replace('@s.whatsapp.net', '')}`).number?.international);
+                });
+            else
+                v = id === '0@s.whatsapp.net' ? {
+                    id,
+                    name: 'WhatsApp'
+                } : id === QasimDev.decodeJid(QasimDev.user.id) ?
+                    QasimDev.user :
+                    (store.contacts[id] || {});
+            return (withoutContact ? '' : v.name) || v.subject || v.verifiedName || PhoneNumber(`+${ jid.replace('@s.whatsapp.net', '')}`).number?.international;
+        };
+        QasimDev.public = true;
+        QasimDev.serializeM = (m) => smsg(QasimDev, m, store);
+        const isRegistered = state.creds?.registered === true;
+        if (pairingCode && !isRegistered) {
+            if (useMobile)
+                throw new Error('Cannot use pairing code with mobile api');
+            let phoneNumberInput;
+            if (config.pairingNumber) {
+                phoneNumberInput = config.pairingNumber;
+            }
+            else if (process.env.PAIRING_NUMBER) {
+                phoneNumberInput = process.env.PAIRING_NUMBER;
+            }
+            else if (rl && !rlClosed) {
+                phoneNumberInput = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number 😍\nFormat: 234001234567 (without + or spaces) : `)));
+            }
+            else {
+                phoneNumberInput = phoneNumber;
+                printLog('info', `Using default phone number: ${phoneNumberInput}`);
+            }
+            phoneNumberInput = phoneNumberInput.replace(/[^0-9]/g, '');
+            const pn = PhoneNumber(`+${ phoneNumberInput}`);
+            if (!pn.valid) {
+                printLog('error', 'Invalid phone number format');
+                if (rl && !rlClosed)
+                    rl.close();
+                process.exit(1);
+            }
+            const doPairing = async (num, attempt = 1) => {
+                try {
+                    let code = await QasimDev.requestPairingCode(num);
+                    code = code?.match(/.{1,4}/g)?.join("-") || code;
+                    console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)));
+                    printLog('success', `Pairing code generated: ${code}`);
+                    if (rl && !rlClosed) {
+                        rl.close();
+                        rl = null;
+                    }
+                }
+                catch (error) {
+                    if (attempt < 3) {
+                        await delay(1500);
+                        return doPairing(num, attempt + 1);
+                    }
+                    else {
+                        printLog('error', 'All 3 pairing attempts failed. Please restart manually.');
+                    }
+                }
+            };
+            setTimeout(() => doPairing(phoneNumberInput), 600);
+        }
+        else if (isRegistered) {
+            if (rl && !rlClosed) {
+                rl.close();
+                rl = null;
+            }
+        }
+        else {
+            // QR/panel pairing is intentionally disabled. Telegram /pair is the only pairing entry point.
+            if (rl && !rlClosed) { rl.close(); rl = null; }
+        }
+        QasimDev.ev.on('connection.update', async (s) => {
+            const { connection, lastDisconnect, qr } = s;
+            // Console QR output is disabled. Pairing is handled only through Telegram /pair.
+            if (connection === "open") {
+                printLog('success', 'Bot connected successfully!');
+                try {
+                    startPrayerAlertScheduler(QasimDev);
+                    printLog('success', '🕌 NamajTime scheduler started (Asia/Dhaka)');
+                } catch (e) {
+                    printLog('warning', `NamajTime scheduler failed to start: ${e.message}`);
+                }
+                try {
+                    const setbioModule = await import('./plugins/setbio.js');
+                    const startAutoBio = setbioModule.startAutoBio || setbioModule.default?.startAutoBio;
+                    if (typeof startAutoBio === 'function')
+                        startAutoBio(QasimDev);
+                }
+                catch (e) {
+                    printLog('error', `Failed to start auto bio: ${e.message}`);
+                }
+                const ghostMode = await store.getSetting('global', 'stealthMode');
+                if (ghostMode && ghostMode.enabled) {
+                    printLog('info', '👻 STEALTH MODE ACTIVE');
+                }
+                printLog('success', `Connected to => ${ JSON.stringify(QasimDev.user, null, 2)}`);
+                try {
+                    const botNumber = `${QasimDev.user.id.split(':')[0] }@s.whatsapp.net`;
+                    const ghostStatus = (ghostMode && ghostMode.enabled) ? '\n👻 Stealth Mode: ACTIVE' : '';
+                    await QasimDev.sendMessage(botNumber, {
+                        text: `╭━━━━━━━━━━━━━━━━━━━━━━╮
+┃   ⚡ RAFSAN-X • ONLINE ⚡   ┃
+╰━━━━━━━━━━━━━━━━━━━━━━╯
+
+╭─〔 🔗 CONNECTION 〕─╮
+┃ ✅ WhatsApp linked
+┃ ✅ Session verified
+┃ ✅ Commands loaded
+┃ ✅ System ready
+╰────────────────────╯
+
+🟢 Status : *ACTIVE*
+⚡ Engine : *FAST & STABLE*
+🧠 Mode   : *SMART*
+🕒 Time   : ${new Date().toLocaleString()}
+
+╭─〔 🤖 BOT READY 〕─╮
+┃ Welcome to *Rafsan-X*
+┃ Your assistant is now online.
+╰────────────────────╯
+
+👑 *POWERED BY RAFSAN-X*`
+                    });
+                }
+                catch (error) {
+                    printLog('error', `Failed to send connection message: ${error.message}`);
+                }
+                await delay(1999);
+                try {
+                    owner = JSON.parse(fs.readFileSync('./data/owner.json', 'utf-8'));
+                }
+                catch (_e) { }
+                printLog('info', `[ ${config.botName || 'Rafsan-X'} ]`);
+                printLog('info', `WA NUMBER  : ${owner[0] || config.ownerNumber || ''}`);
+                printLog('success', `Bot Connected Successfully!`);
+                printLog('info', `Plugins   : ${commandHandler.commands.size}`);
+                printLog('info', `Prefixes   : ${config.prefixes.join(', ')}`);
+                printLog('store', `Backend    : ${store.getStats().backend}`);
+                console.log();
+            }
+            if (connection === 'close') {
+                const statusCode = lastDisconnect?.error?.output?.statusCode;
+                const shouldReconnect = statusCode !== DisconnectReason.loggedOut && statusCode !== 401;
+                if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
+                    try {
+                        rmSync('./session', { recursive: true, force: true });
+                    }
+                    catch (_e) { /* ignore */ }
+                    await delay(3000);
+                    startQasimDev();
+                    return;
+                }
+                if (shouldReconnect) {
+                    printLog('connection', 'Reconnecting in 3 seconds...');
+                    await delay(3000);
+                    startQasimDev();
+                }
+            }
+        });
+        QasimDev.ev.on('call', async (calls) => {
+            await handleCall(QasimDev, calls);
+        });
+        QasimDev.ev.on('group-participants.update', async (update) => {
+            await handleGroupParticipantUpdate(QasimDev, update);
+        });
+        QasimDev.ev.on('status.update', async (status) => {
+            await handleStatus(QasimDev, status);
+        });
+        QasimDev.ev.on('messages.reaction', async (reaction) => {
+            await handleStatus(QasimDev, reaction);
+        });
+        return QasimDev;
+    }
+    catch (error) {
+        printLog('error', `Error in startQasimDev: ${error.message}`);
+        if (rl && !rlClosed) {
+            rl.close();
+            rl = null;
+        }
+        await delay(5000);
+        startQasimDev();
+    }
+}
+async function main() {
+    await compileAll();
+    await commandHandler.loadCommands();
+    // Restore independently paired WhatsApp sessions after plugins are loaded.
+    startAllCloneSessions().catch((e) => printLog('warning', `Paired-session restore failed: ${e.message}`));
+    startTelegramPairBot().catch((e) => printLog('warning', `Telegram pair bot failed to start: ${e.message}`));
+    printLog('info', 'Starting Rafsan-X BOT...');
+    await initializeSession();
+    await delay(3000);
+    startQasimDev().catch((error) => {
+        printLog('error', `Fatal error: ${error.message}`);
+        if (rl && !rlClosed)
+            rl.close();
+        process.exit(1);
+    });
+}
+main();
+// Session files are persistent credentials/state. Do not delete them on a timer:
+// removing pre-keys/sender-keys can cause reconnect loops and repeated pairing.
+// Cleanup is intentionally disabled for long-running sessions.
+
+// Temp folder setup
+const customTemp = path.join(process.cwd(), 'temp');
+if (!fs.existsSync(customTemp))
+    fs.mkdirSync(customTemp, { recursive: true });
+process.env.TMPDIR = customTemp;
+process.env.TEMP = customTemp;
+process.env.TMP = customTemp;
+// Temp folder cleanup
+setInterval(() => {
+    fs.readdir(customTemp, (err, files) => {
+        if (err)
+            return;
+        for (const file of files) {
+            const filePath = path.join(customTemp, file);
+            fs.stat(filePath, (err, stats) => {
+                if (!err && Date.now() - stats.mtimeMs > 3 * 60 * 60 * 1000) {
+                    fs.unlink(filePath, () => { });
+                }
+            });
+        }
+    });
+}, 1 * 60 * 60 * 1000);
+// Syntax check dist files
+const folders = [
+    path.join(__dirname, './lib'),
+    path.join(__dirname, './plugins')
+];
+folders.forEach(folder => {
+    if (!fs.existsSync(folder))
+        return;
+    fs.readdirSync(folder)
+        .filter(file => file.endsWith('.js'))
+        .forEach(file => {
+        const filePath = path.join(folder, file);
+        try {
+            const code = fs.readFileSync(filePath, 'utf-8');
+            const err = syntaxerror(code, file, {
+                sourceType: 'module',
+                allowAwaitOutsideFunction: true
+            });
+            if (err) {
+                console.error(chalk.red(`❌ Syntax error in ${filePath}:\n${err}`));
+            }
+        }
+        catch (e) {
+            console.error(chalk.yellow(`⚠️ Cannot read file ${filePath}:\n${e}`));
+        }
+    });
+});
+// Error handlers
+process.on('uncaughtException', (err) => {
+    printLog('error', `Uncaught Exception: ${err.message}`);
+    console.error(err.stack);
+    writeErrorLog({
+        type: 'uncaughtException',
+        error: err.message,
+        stack: err.stack,
+        timestamp: new Date().toISOString()
+    });
+});
+process.on('unhandledRejection', (err) => {
+    printLog('error', `Unhandled Rejection: ${err.message}`);
+    console.error(err.stack);
+    writeErrorLog({
+        type: 'unhandledRejection',
+        error: err.message,
+        stack: err.stack,
+        timestamp: new Date().toISOString()
+    });
+});
+server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+        printLog('error', `Address localhost:${PORT} in use`);
+        writeErrorLog({
+            type: 'serverError',
+            error: `Address localhost:${PORT} in use`,
+            timestamp: new Date().toISOString()
+        });
+        server.close();
+    }
+    else {
+        printLog('error', `Server error: ${error.message}`);
+        writeErrorLog({
+            type: 'serverError',
+            error: error.message,
+            stack: error.stack,
+            timestamp: new Date().toISOString()
+        });
+    }
+});
