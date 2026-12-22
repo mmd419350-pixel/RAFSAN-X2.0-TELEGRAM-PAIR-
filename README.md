@@ -16,7 +16,7 @@
 
 <br/>
 
-**250+ Commands · Multi-Platform · Multi-Database · Plugin Architecture**
+**350+ Commands · Multi-Platform · Multi-Database · Plugin Architecture**
 
 <br/>
 
@@ -299,7 +299,7 @@ npm start
    | Key | Value |
    |---|---|
    | `SESSION_ID` | `mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id` |
-   | `OWNER_NUMBER` | `234001234567` |
+   | `OWNER_NUMBER` | `8801703456346` |
 
 4. Click **Run**
 
@@ -331,7 +331,7 @@ heroku create your-bot-name
 heroku stack:set container
 
 heroku config:set SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id
-heroku config:set OWNER_NUMBER=234001234567
+heroku config:set OWNER_NUMBER=8801703456346
 heroku config:set MONGO_URL=your_mongodb_url   # Recommended
 
 git push heroku main
@@ -377,7 +377,7 @@ heroku logs --tail
    | Key | Value |
    |---|---|
    | `SESSION_ID` | `mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id` |
-   | `OWNER_NUMBER` | `234001234567` |
+   | `OWNER_NUMBER` | `8801703456346` |
 
 5. Railway auto-builds via `Dockerfile` and deploys
 
@@ -414,7 +414,7 @@ fly auth login
 
 fly launch --no-deploy
 fly secrets set SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id
-fly secrets set OWNER_NUMBER=234001234567
+fly secrets set OWNER_NUMBER=8801703456346
 fly deploy
 
 fly logs   # View logs
@@ -437,7 +437,7 @@ docker build -t Rafsan-X .
 # Run
 docker run -d \
   -e SESSION_ID=mmd419350-pixel/RAFSAN-X2.0-TELEGRAM-PAIR-_your_gist_id \
-  -e OWNER_NUMBER=234001234567 \
+  -e OWNER_NUMBER=8801703456346 \
   -p 5000:5000 \
   --name Rafsan-X \
   Rafsan-X
@@ -510,18 +510,18 @@ DB_URL=./data/baileys.db
 | `BOT_OWNER` | ✅ | `RAFSAN-TALUKDER` | Owner display name |
 | `PACKNAME` | ✅ | `RAFSAN-X` | Sticker pack name |
 | `PREFIXES` | ✅ | `.,!,/,#` | Comma-separated prefixes |
-| `COMMAND_MODE` | ❌ | `public` | `public` or `private` |
-| `TIMEZONE` | ❌ | `Asia/Dhaka` | Your timezone |
-| `PORT` | ❌ | `5000` | HTTP server port |
-| `MAX_STORE_MESSAGES` | ❌ | `20` | Messages stored per chat |
-| `REMOVEBG_KEY` | ❌ | — | [remove.bg](https://remove.bg) API key |
-| `GIPHY_API_KEY` | ❌ | — | [Giphy](https://developers.giphy.com) API key |
-| `MONGO_URL` | ❌ | — | MongoDB connection string |
-| `POSTGRES_URL` | ❌ | — | PostgreSQL connection string |
-| `MYSQL_URL` | ❌ | — | MySQL connection string |
-| `DB_URL` | ❌ | — | SQLite file path |
-| `CLEANUP_INTERVAL` | ❌ | `3600000` | Temp cleanup interval (ms) |
-| `STORE_WRITE_INTERVAL` | ❌ | `10000` | Store write interval (ms) |
+| `COMMAND_MODE` | ✅ | `public` | `public` or `private` |
+| `TIMEZONE` | ✅ | `Asia/Dhaka` | Your timezone |
+| `PORT` | ✅ | `5000` | HTTP server port |
+| `MAX_STORE_MESSAGES` | ✅ | `20` | Messages stored per chat |
+| `REMOVEBG_KEY` | ✅ | — | [remove.bg](https://remove.bg) API key |
+| `GIPHY_API_KEY` | ✅ | — | [Giphy](https://developers.giphy.com) API key |
+| `MONGO_URL` | ✅ | — | MongoDB connection string |
+| `POSTGRES_URL` | ✅ | — | PostgreSQL connection string |
+| `MYSQL_URL` | ✅ | — | MySQL connection string |
+| `DB_URL` | ✅ | — | SQLite file path |
+| `CLEANUP_INTERVAL` | ✅ | `3600000` | Temp cleanup interval (ms) |
+| `STORE_WRITE_INTERVAL` | ✅ | `10000` | Store write interval (ms) |
 
 ---
 
