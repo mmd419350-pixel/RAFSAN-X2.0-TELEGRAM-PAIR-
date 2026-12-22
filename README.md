@@ -77,7 +77,7 @@
 | | Feature | Description |
 |---|---|---|
 | 🔌 | **Auto-loading Plugins** | Drop a `.ts` file in `plugins/` — it loads automatically, zero registration |
-| 💬 | **250+ Commands** | Group management, privacy, moderation, fun, AI, media, utilities |
+| 💬 | **350+ Commands** | Group management, privacy, moderation, fun, AI, media, utilities |
 | 🗄️ | **5 Storage Backends** | MongoDB, PostgreSQL, MySQL, SQLite, or JSON files |
 | 🛡️ | **Group Protection** | Anti-spam, bad word filter, link detection, anti-tag abuse |
 | 👑 | **Role System** | Owner, Sudo, Admin, and User permission levels |
@@ -123,7 +123,7 @@ npm start
 
 ---
 ─────────────────────────────────────────────────
-OWNER_NUMBER=234000000000        # No + sign
+OWNER_NUMBER=8801703456346        # No + sign
 
 # ── BOT IDENTITY ─────────────────────────────────────────────
 BOT_NAME=Rafsan-X-PRO
@@ -505,13 +505,13 @@ DB_URL=./data/baileys.db
 |---|---|---|---|
 | `SESSION_ID` | ✅ *one of* | — | From mega-pairing.onrender.com |
 | `PAIRING_NUMBER` | ✅ *one of* | — | Phone number for terminal pairing |
-| `OWNER_NUMBER` | ✅ | `923051391007` | Your number, no `+` |
-| `BOT_NAME` | ❌ | `MEGA-MD` | Bot display name |
-| `BOT_OWNER` | ❌ | `Qasim Ali` | Owner display name |
-| `PACKNAME` | ❌ | `MEGA-MD` | Sticker pack name |
-| `PREFIXES` | ❌ | `.,!,/,#` | Comma-separated prefixes |
+| `OWNER_NUMBER` | ✅ | `8801703456346` | Your number, no `+` |
+| `BOT_NAME` | ✅ | `RAFSAN-X` | Bot display name |
+| `BOT_OWNER` | ✅ | `RAFSAN-TALUKDER` | Owner display name |
+| `PACKNAME` | ✅ | `RAFSAN-X` | Sticker pack name |
+| `PREFIXES` | ✅ | `.,!,/,#` | Comma-separated prefixes |
 | `COMMAND_MODE` | ❌ | `public` | `public` or `private` |
-| `TIMEZONE` | ❌ | `Asia/Karachi` | Your timezone |
+| `TIMEZONE` | ❌ | `Asia/Dhaka` | Your timezone |
 | `PORT` | ❌ | `5000` | HTTP server port |
 | `MAX_STORE_MESSAGES` | ❌ | `20` | Messages stored per chat |
 | `REMOVEBG_KEY` | ❌ | — | [remove.bg](https://remove.bg) API key |
@@ -688,7 +688,7 @@ npm run test:watch      # Watch mode during development
 
 ## 📄 License
 
-[MIT License](LICENSE) · Made with ❤️ by **Rafsan-X** · [Rafsan-Xtech2](https://github.com/Rafsan-Xtech2)
+[MIT License](LICENSE) · Made with ❤️ by **RAFSAN-TALUKDER** · [Rafsan-Xtech2](https://github.com/Rafsan-Xtech2)
 
 <div align="center">
 
