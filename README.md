@@ -688,7 +688,7 @@ npm run test:watch      # Watch mode during development
 
 ## 📄 License
 
-[MIT License](LICENSE) · Made with ❤️ by *RAFSAN-TALUKDER*. [Rafsan-Xtech2](https://github.com/Rafsan-Xtech2)
+[MIT License](LICENSE) Made with ❤️ by *RAFSAN-X*[Rafsan-Xtech2](https://github.com/Rafsan-Xtech2)
 
 <div align="center">
 
